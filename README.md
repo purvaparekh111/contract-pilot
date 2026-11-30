@@ -25,7 +25,7 @@ Optional fields maps response keys to expected JSON types. Optional body supplie
 ## Testing and deployment
 Run python -m pytest -q. GitHub Actions runs the same command. Docker: docker build -t contract-pilot . then docker run --rm -p 127.0.0.1:8001:8000 contract-pilot.
 
-Limitations: only the bundled fixture API, no external URLs, no persistent run history, no authentication; do not expose an unrestricted service publicly without resource limits and review. This is an AI-assisted portfolio prototype with fictional data, no employer code or specifications. MIT license.
+Limitations: only the bundled fixture API, no external URLs, no server-side persistent run history, no authentication; do not expose an unrestricted service publicly without resource limits and review. This is an AI-assisted portfolio prototype with fictional data, no employer code or specifications. MIT license.
 
 ## Version 0.2 dashboard
 Visual case creation/edit/removal, JSON editor, intentional failing suite, export, last 15 browser-local reports, and OpenAPI 3 JSON starter-case import restricted to the bundled fixture routes. Only explicit successful response status codes are imported; sample path/body values are placeholders for review. Diagnostics are deterministic HTTP/schema hints, not LLM output. History is browser-local, not an authenticated or durable server database. No external API calls.
