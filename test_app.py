@@ -17,3 +17,8 @@ def test_schema(): assert '/orders' in client.get('/api/fixture-schema').json()[
 def test_negative_order(): assert run(case(method='POST',path='/orders',body={'product_id':1,'quantity':0},status=422)).json()['passed']==1
 
 def test_unknown_route(): assert run(case(path='/docs',status=404)).json()['passed']==1
+
+def test_diagnostic_404():
+    r=run(case(path='/products/999')).json()['results'][0]; assert 'identifier' in r['suggestions'][0]
+def test_diagnostic_schema():
+    r=run(case(fields={'status':'integer'})).json()['results'][0]; assert 'schema' in r['suggestions'][0]

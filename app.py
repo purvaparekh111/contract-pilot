@@ -6,7 +6,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-app=FastAPI(title='ContractPilot',version='0.1.0')
+app=FastAPI(title='ContractPilot',version='0.2.0')
 fixture=FastAPI(title='Fictional catalog fixture',docs_url=None,redoc_url=None,openapi_url=None)
 
 @fixture.get('/health')
@@ -42,6 +42,17 @@ def has_type(value,kind):
     if kind=='number': return type(value) in (int,float)
     return type(value) is {'string':str,'integer':int,'boolean':bool,'object':dict,'array':list}[kind]
 
+def diagnose(actual, expected, failures):
+    if not failures: return []
+    tips=[]
+    if actual!=expected:
+        if actual==422: tips.append('Inspect request body, required fields and data types.')
+        elif actual==404: tips.append('Verify the route and fixture resource identifier.')
+        elif actual>=500: tips.append('Inspect exception logs and dependencies.')
+        else: tips.append('Compare the actual HTTP status to the intended contract.')
+    if any(x.startswith('Field ') for x in failures): tips.append('Inspect the JSON response for schema or value drift.')
+    return tips
+
 async def execute(cases):
     results=[]
     # ASGI transport exercises actual HTTP request/response behavior in-process, without external URLs.
@@ -57,7 +68,7 @@ async def execute(cases):
                 if not isinstance(payload,dict) or key not in payload or not has_type(payload[key],kind): failures.append(f'Field {key}: expected {kind}')
             for key,value in case.equals.items():
                 if not isinstance(payload,dict) or key not in payload or type(payload[key]) is not type(value) or payload[key]!=value: failures.append(f'Field {key}: expected {json.dumps(value)}')
-            results.append({'name':case.name,'method':case.method,'path':case.path,'passed':not failures,'expected_status':case.status,'actual_status':response.status_code,'duration_ms':elapsed,'failures':failures,'response':payload,'suggestions':['Check the expected contract and inspect the actual response before changing the implementation.'] if failures else []})
+            results.append({'name':case.name,'method':case.method,'path':case.path,'passed':not failures,'expected_status':case.status,'actual_status':response.status_code,'duration_ms':elapsed,'failures':failures,'response':payload,'suggestions':diagnose(response.status_code, case.status, failures)})
     passed=sum(r['passed'] for r in results)
     return {'total':len(results),'passed':passed,'failed':len(results)-passed,'results':results}
 
