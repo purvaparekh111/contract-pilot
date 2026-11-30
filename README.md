@@ -29,3 +29,11 @@ Limitations: only the bundled fixture API, no external URLs, no server-side pers
 
 ## Version 0.2 dashboard
 Visual case creation/edit/removal, JSON editor, intentional failing suite, export, last 15 browser-local reports, and OpenAPI 3 JSON starter-case import restricted to the bundled fixture routes. Only explicit successful response status codes are imported; sample path/body values are placeholders for review. Diagnostics are deterministic HTTP/schema hints, not LLM output. History is browser-local, not an authenticated or durable server database. No external API calls.
+
+## Source layout
+- `app.py`: FastAPI routes, request models, fixture API and assertion engine.
+- `index.html`: dashboard markup.
+- `frontend/styles.css` and `frontend/app.js`: dashboard styling and behavior, served by FastAPI.
+- `test_app.py`: API and asset regression tests.
+
+Live demo: https://contract-pilot-purvaparekh111-1360.vercel.app

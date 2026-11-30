@@ -22,3 +22,11 @@ def test_diagnostic_404():
     r=run(case(path='/products/999')).json()['results'][0]; assert 'identifier' in r['suggestions'][0]
 def test_diagnostic_schema():
     r=run(case(fields={'status':'integer'})).json()['results'][0]; assert 'schema' in r['suggestions'][0]
+
+
+def test_frontend_assets():
+    html=client.get('/').text
+    for path,media in [('/assets/styles.css','text/css'),('/assets/app.js','application/javascript')]:
+        assert path in html
+        response=client.get(path)
+        assert response.status_code==200 and media in response.headers['content-type'] and response.content

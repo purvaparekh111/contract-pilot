@@ -80,3 +80,9 @@ def suite(): return {'cases':default_cases()}
 async def run(suite:Suite): return await execute(suite.cases)
 @app.get('/api/fixture-schema')
 def schema(): return fixture.openapi()
+
+@app.get('/assets/styles.css', include_in_schema=False)
+def stylesheet(): return FileResponse(Path(__file__).parent/'frontend'/'styles.css', media_type='text/css')
+
+@app.get('/assets/app.js', include_in_schema=False)
+def javascript(): return FileResponse(Path(__file__).parent/'frontend'/'app.js', media_type='application/javascript')
